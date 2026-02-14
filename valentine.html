@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Will You Be My Valentine? 💕</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      padding: 30px;
+      max-width: 95%;
+    }
+
+    h1 {
+      font-size: 4.8rem;
+      font-weight: 900;
+      text-shadow: 0 0 30px rgba(255, 105, 180, 0.8);
+      animation: pulse 3s infinite ease-in-out;
+      margin-bottom: 1.2em;
+      background: linear-gradient(90deg, #ff69b4, #ff1493, #c71585);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .question {
+      font-size: 2.6rem;
+      margin: 1.5em 0 2em;
+      font-weight: 500;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 3.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 120px;
+    }
+
+    button {
+      font-size: 2.2rem;
+      font-weight: bold;
+      padding: 1.2rem 3.2rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      min-width: 140px;
+    }
+
+    #yesBtn {
+      background: #ff3366;
+      color: white;
+    }
+
+    #noBtn {
+      background: #555;
+      color: white;
+    }
+
+    #yesBtn:hover { transform: scale(1.12); background: #ff1a53; }
+    #noBtn:hover   { background: #444; }
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 40px #ff69b4, 0 0 80px #ff1493;
+      animation: bounceIn 1.2s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
+    }
+
+    @keyframes bounceIn {
+      0%   { transform: scale(0.3); opacity: 0; }
+      50%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* Falling hearts */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 2rem;
+      color: #fff;
+      opacity: 0.8;
+      animation: fall linear infinite;
+      text-shadow: 0 0 12px #ff69b4;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-120vh) rotate(0deg); }
+      100% { transform: translateY(120vh) rotate(1080deg); }
+    }
+
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts" id="heartsContainer"></div>
+  <canvas id="fireworks"></canvas>
+
+  <div class="container">
+    <h1>Heyy Roro 💕</h1>
+    <div class="question">Will you be my Valentine?</div>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">Yayyyyyy! 💖💖💖</div>
+
+  <script>
+    // Falling hearts
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = ['❤️','💕','💖','🫶','💘','💝'][Math.floor(Math.random()*6)];
+
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 8 + 7) + 's';
+      heart.style.animationDelay = Math.random() * 5 + 's';
+      heart.style.opacity = Math.random() * 0.4 + 0.6;
+
+      document.getElementById('heartsContainer').appendChild(heart);
+      setTimeout(() => heart.remove(), 14000);
+    }
+
+    setInterval(createHeart, 350);
+    for(let i=0; i<12; i++) createHeart();
+
+    // Button logic
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const celebration = document.getElementById('celebration');
+    const fireworksCanvas = document.getElementById('fireworks');
+
+    let noCount = 0;
+    const noPhrases = [
+      "Are you sure? 😢",
+      "Are you sure sure?? 🥺",
+      "You're breaking my heart... 💔",
+      "Please reconsider 🥹",
+      "You better choose YES 😤"
+    ];
+
+    noBtn.addEventListener('click', () => {
+      noCount++;
+
+      // Shrink No button
+      const newSize = Math.max(0.5, 2.2 - noCount * 0.45);
+      const newPadding = Math.max(0.6, 1.2 - noCount * 0.25);
+      noBtn.style.fontSize = newSize + 'rem';
+      noBtn.style.padding  = newPadding + 'rem ' + (newPadding * 2.2) + 'rem';
+
+      // Grow Yes button
+      const yesSize = 2.2 + noCount * 0.6;
+      const yesPadding = 1.2 + noCount * 0.35;
+      yesBtn.style.fontSize = yesSize + 'rem';
+      yesBtn.style.padding = yesPadding + 'rem ' + (yesPadding * 2.5) + 'rem';
+
+      // Change text
+      if (noCount - 1 < noPhrases.length) {
+        noBtn.textContent = noPhrases[noCount - 1];
+      } else {
+        noBtn.textContent = "STOP RESISTING 😤💢";
+      }
+
+      // Make No button red when desperate
+      if (noCount >= 4) {
+        noBtn.style.background = '#e63946';
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      celebration.style.display = 'flex';
+      fireworksCanvas.style.display = 'block';
+      launchFireworks();
+
+      // Hide question & buttons for clean celebration
+      document.querySelector('.question').style.display = 'none';
+      document.querySelector('.buttons').style.display = 'none';
+      document.querySelector('h1').textContent = "My Valentine! 🌹";
+    });
+
+    // Fireworks (same as before)
+    function launchFireworks() {
+      const canvas = fireworksCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+
+      let particles = [];
+
+      class Particle {
+        constructor(x, y, color) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.size = Math.random() * 5 + 2;
+          this.speed = Math.random() * 5 + 2;
+          this.angle = Math.random() * Math.PI * 2;
+          this.vx = Math.cos(this.angle) * this.speed;
+          this.vy = Math.sin(this.angle) * this.speed;
+          this.gravity = 0.08;
+          this.alpha = 1;
+        }
+
+        update() {
+          this.vy += this.gravity;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= 0.008;
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.alpha;
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function createExplosion(x, y) {
+        const colors = ['#ff0043','#14ffec','#ffea00','#00ff9f','#ff00f2','#ffb700'];
+        for (let i = 0; i < 80; i++) {
+          const color = colors[Math.floor(Math.random()*colors.length)];
+          particles.push(new Particle(x, y, color));
+        }
+      }
+
+      function animate() {
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        if (Math.random() < 0.09) {
+          const x = Math.random() * canvas.width;
+          const y = Math.random() * canvas.height * 0.6;
+          createExplosion(x, y);
+        }
+
+        particles.forEach((p, i) => {
+          p.update();
+          p.draw();
+          if (p.alpha <= 0 || p.y > canvas.height + 50) particles.splice(i, 1);
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+  </script>
+
+</body>
+</html>
